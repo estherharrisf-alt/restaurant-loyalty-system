@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { REFERRAL_PATTERN } from '@/lib/loyalty/codes'
 import { TEMPLATE_VARIABLES } from '@/lib/loyalty/templates'
 
 // Shared server-side validation. Every Server Action and route parses input with these.
@@ -26,11 +27,7 @@ export const joinSchema = z.object({
     .min(1, 'Please choose your birthday month.')
     .max(12),
   table: tableSchema,
-  ref: z
-    .string()
-    .regex(/^[a-z]+-[a-z0-9]{3}$/)
-    .optional()
-    .catch(undefined), // a bad referral code never blocks joining
+  ref: z.string().regex(REFERRAL_PATTERN).optional().catch(undefined), // a bad referral code never blocks joining
 })
 
 export const starsSchema = z.coerce.number().int().min(1).max(5)

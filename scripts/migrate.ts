@@ -17,6 +17,8 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Migration failed:', error instanceof Error ? error.message : error)
+  const cause =
+    error instanceof Error && error.cause instanceof Error ? ` (${error.cause.message})` : ''
+  console.error('Migration failed:', error instanceof Error ? error.message : error, cause)
   process.exitCode = 1
 })

@@ -16,7 +16,7 @@ export async function runSeed(db: Db, opts: { now?: Date; siteUrl: string }) {
   const now = opts.now ?? new Date()
   return db.transaction(async (tx) => {
     await tx.execute(
-      sql`truncate table rating, message, offer, customer, menu_item, demo_session, restaurant cascade`,
+      sql`truncate table rating, message, offer, customer, menu_item, demo_session, rate_limit, restaurant cascade`,
     )
     const [bistro] = await tx
       .insert(restaurant)

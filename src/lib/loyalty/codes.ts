@@ -46,7 +46,10 @@ export function normalizeCode(input: string): string {
 
 export const CODE_PATTERN = /^[A-Z0-9]{2}-[A-Z0-9]{4}$/
 
-/** Referral slug for share links: "mary-7k2" */
+const REFERRAL_TAIL = 8
+export const REFERRAL_PATTERN = /^[a-z]+-[a-z0-9]{8}$/
+
+/** Referral slug for share links: "mary-7k2m9qxp" */
 export function makeReferralCode(firstName: string, rng: Rng = Math.random): string {
   const name =
     firstName
@@ -54,7 +57,9 @@ export function makeReferralCode(firstName: string, rng: Rng = Math.random): str
       .toLowerCase()
       .replace(/[^a-z]/g, '')
       .slice(0, 12) || 'guest'
-  const tail = Array.from({ length: 3 }, () => pick(CODE_ALPHABET, rng))
+  // 8 random characters (~10^12 options): the link joins the referrer's demo, so it must
+  // not be guessable.
+  const tail = Array.from({ length: REFERRAL_TAIL }, () => pick(CODE_ALPHABET, rng))
     .join('')
     .toLowerCase()
   return `${name}-${tail}`

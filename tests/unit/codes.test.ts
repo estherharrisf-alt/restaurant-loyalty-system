@@ -50,7 +50,7 @@ describe('offer codes', () => {
   })
 
   it('referral slugs are URL safe', () => {
-    expect(makeReferralCode('Mary Jane', seededRng(5))).toMatch(/^maryjane-[a-z0-9]{3}$/)
+    expect(makeReferralCode('Mary Jane', seededRng(5))).toMatch(/^maryjane-[a-z0-9]{8}$/)
     expect(makeReferralCode('!!', seededRng(5))).toMatch(/^guest-/)
   })
 })

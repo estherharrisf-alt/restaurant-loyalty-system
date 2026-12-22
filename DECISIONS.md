@@ -90,3 +90,11 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - The share page uses the phone's native share sheet where available, otherwise copies the link.
 - The end-to-end test walks the whole pitch, including the referral from a second browser, in about 13 seconds.
 - The presenter's phone bezel is a fixed dark grey in both themes so it always reads as a device.
+
+## Phase 4: Deploy
+
+- Security review (done by hand: the security-review skill needs a diff against `origin/HEAD`, and `main` already equals the working branch). Two fixes before going public:
+  - Referral codes now have 8 random characters (`mary-7k2m9qxp`, ~10^12 options), because a referral link moves the browser into the referrer's demo; 3 characters could be brute-forced.
+  - AI questions are also limited per network address (60 an hour) in a new `rate_limit` table, keyed by a salted SHA-256 of the IP (raw addresses are never stored), so scripts that drop cookies can't drain the AI credit. The per-session limit (20 an hour) moved to the same table and the old `demo_session` counter columns were dropped.
+- Owner and waiter Server Actions don't check the role cookie: by design, every action only touches the caller's own demo session, so a direct call can't affect other visitors.
+- The migrate script prints the underlying database error (it shows up in Vercel build logs).

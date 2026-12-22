@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db/client'
 import { customer } from '@/lib/db/schema'
 import { DEMO_COOKIE, DEMO_COOKIE_MAX_AGE, GUEST_COOKIE } from '@/lib/demo/cookies'
+import { REFERRAL_PATTERN } from '@/lib/loyalty/codes'
 
 /**
  * A guest's "bring a friend" link. The friend joins the referrer's demo (so the owner
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/r/[co
   const { code } = await params
   const url = request.nextUrl.clone()
   url.search = ''
-  const [referrer] = /^[a-z]+-[a-z0-9]{3}$/.test(code)
+  const [referrer] = REFERRAL_PATTERN.test(code)
     ? await db
         .select({ id: customer.id, sessionId: customer.sessionId, table: customer.tableNumber })
         .from(customer)

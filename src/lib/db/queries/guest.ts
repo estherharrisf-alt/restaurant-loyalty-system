@@ -13,7 +13,7 @@ import {
   type Rating,
 } from '@/lib/db/schema'
 import { offerExpiry } from '@/lib/demo/clock'
-import { makeOfferCode, makeReferralCode } from '@/lib/loyalty/codes'
+import { makeOfferCode, makeReferralCode, REFERRAL_PATTERN } from '@/lib/loyalty/codes'
 import { planTexts } from '@/lib/loyalty/scheduler'
 import { referralLink, renderText } from '@/lib/loyalty/texts'
 import { siteUrl } from '@/lib/site'
@@ -248,7 +248,7 @@ export async function countScheduledTexts(guestId: string): Promise<number> {
 
 /** First name of the guest whose referral link was used, for the "invited by" note. */
 export async function referrerName(ref: string): Promise<string | null> {
-  if (!/^[a-z]+-[a-z0-9]{3}$/.test(ref)) return null
+  if (!REFERRAL_PATTERN.test(ref)) return null
   const [row] = await db
     .select({ firstName: customer.firstName })
     .from(customer)

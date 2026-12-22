@@ -1,5 +1,5 @@
 import { answerMenuQuestion } from '@/lib/ai/engine'
-import { takeAiQuota } from '@/lib/ai/rate-limit'
+import { clientIp, takeAiQuota } from '@/lib/ai/rate-limit'
 import type { GuestInfo } from '@/lib/ai/types'
 import { getMenu } from '@/lib/db/queries/restaurant'
 import { isExpired } from '@/lib/demo/clock'
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
 
   const { session } = await getDemoContext()
-  const quota = await takeAiQuota(session.id)
+  const quota = await takeAiQuota(session.id, clientIp(request.headers))
   if (!quota.ok) {
     return Response.json(
       { error: "You've asked a lot of questions. Please try again in a little while." },

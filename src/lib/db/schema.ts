@@ -77,8 +77,13 @@ export const demoSession = pgTable('demo_session', {
   lastSeenAt: ts('last_seen_at').notNull().defaultNow(),
   clockOffsetMinutes: integer('clock_offset_minutes').notNull().default(0),
   settings: jsonb('settings').$type<SessionSettings>().notNull().default({}),
-  aiWindowStart: ts('ai_window_start'),
-  aiCount: integer('ai_count').notNull().default(0),
+})
+
+/** Fixed-window counters (e.g. AI questions per hashed IP), shared across serverless instances. */
+export const rateLimit = pgTable('rate_limit', {
+  key: text('key').primaryKey(),
+  windowStart: ts('window_start').notNull(),
+  count: integer('count').notNull().default(0),
 })
 
 const sessionRef = () =>
