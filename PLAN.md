@@ -269,13 +269,13 @@ Each phase ends with: tests green, `code-review` on the diff, screenshots in `sc
 
 ### Phase 2: Owner and waiter
 
-- [ ] Owner shell: sidebar, demo clock bar (+1 day, +7 days, Fast-forward 14 days, Reset)
-- [ ] Overview: headline numbers (guests joined, offers redeemed, came back + return rate, average rating + sent to Google), latest guests table, texts for Mary with Sent and Scheduled badges, "See Mary's phone"
-- [ ] Customers list and detail; Reviews and feedback; Menu for the AI (with AI mode badge)
-- [ ] Offers and texts: edit offer title, description and validity, and each text template (zod-validated, per session, with a reset-to-default option)
-- [ ] Waiter: check code → valid, expired, redeemed or unknown states; mark as redeemed → visit count +1; cancels pending reminders
-- [ ] 3-second polling with visibility and idle pause
-- [ ] Unit tests: scheduler firing and cancellation, clock maths
+- [x] Owner shell: sidebar, demo clock bar (+1 day, +7 days, Fast-forward 14 days, Reset)
+- [x] Overview: headline numbers (guests joined, offers redeemed, came back + return rate, average rating + sent to Google), latest guests table, texts for Mary with Sent and Scheduled badges, "See Mary's phone"
+- [x] Customers list and detail; Reviews and feedback; Menu for the AI (with AI mode badge)
+- [x] Offers and texts: edit offer title, description and validity, and each text template (zod-validated, per session, with a reset-to-default option)
+- [x] Waiter: check code → valid, expired, redeemed or unknown states; mark as redeemed → visit count +1; cancels pending reminders
+- [x] 3-second polling with visibility and idle pause
+- [x] Unit tests: scheduler firing and cancellation, clock maths
 
 **Done when:** Fast-forward 14 days makes the reminder, birthday and last-chance texts appear on Mary's phone within 3 seconds; redeeming MJ-xxxx changes the dashboard (offers redeemed +1, Mary's visits 2) within 3 seconds; screens 07 and 08 match the mock-ups.
 

@@ -56,3 +56,19 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - AI rate limit: 20 questions per demo session per hour in real time, counted atomically in Postgres; 300-character questions; last 6 turns sent as history.
 - Starter cards show a FREE badge while the guest's welcome code is unused (screen readers hear the usual price too).
 - Code review fixes: chat history is trimmed to the last 6 turns (client and server) instead of rejected; joins lock the demo session row so a double-tapped submit can't create two guests; "Post a Google review" requires a 4 to 5 star rating to exist.
+
+## Phase 2: Owner and waiter
+
+- The owner sees the 40 shared sample guests plus the visitor's own guests; the visitor's guests get a NEW badge and the Overview's "Texts for …" panel follows the most recent one.
+- "Offers redeemed" counts redeemed welcome offers over welcome offers sent; "Came back" counts guests with 2+ visits; the average uses each guest's latest rating; "+N today" uses the demo clock's calendar day.
+- The demo clock bar appears on every owner page, not only the Overview, so the presenter can move time from any screen.
+- Reset needs a second tap ("Confirm reset", 4 s) and removes the visitor's guests (with their offers, texts and ratings), sets the clock back to today and forgets the phone's guest; template edits are kept.
+- Offer and text edits are stored per demo session; the offer change applies to new guests, text wording applies when a text is sent. Placeholders are checked against the known list; "Restore the original wording" clears the edits.
+- The bring-a-friend template stays hidden in the editor until referrals are built.
+- Signing in never downgrades the role: an owner who taps "Mary returns" or "Customer" stays owner (owners may open the waiter screen). Found while testing: the downgrade froze a dashboard open in the same browser.
+- Waiter results: Valid, Redeemed (with the date), Expired, Not found, wrong format, and "Sample guest" (sample codes are read-only so visitors can't change shared data). Other visitors' codes read as Not found.
+- Redeeming locks the offer row, adds a visit, and cancels the welcome offer's pending reminder and last-chance texts; birthday codes can be redeemed too.
+- Owner nav: a 240 px side menu from 1024 px wide, a horizontal row of links below that (tablet and presenter iframe). The nav's active state reads the URL inside a Suspense boundary (Next 16 requirement for dynamic routes).
+- Star distribution bars use a chart colour (#0E8C7E light, #20B2A0 dark) that passed the dataviz palette validator on both surfaces; the brand teals failed its chroma and lightness checks. Each bar shows its count, so colour carries nothing alone.
+- Live updates also pause in background tabs by design; on screen and in presenter mode both views stay live.
+- Pure dashboard maths lives in `src/lib/owner/stats.ts` (no database import), so it is unit-tested and safe to share.
