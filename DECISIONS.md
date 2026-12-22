@@ -55,3 +55,4 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - "House picks" for recommendations are a fixed list (plantain, jollof, palm butter, kanya); the engine never claims a dish is "popular".
 - AI rate limit: 20 questions per demo session per hour in real time, counted atomically in Postgres; 300-character questions; last 6 turns sent as history.
 - Starter cards show a FREE badge while the guest's welcome code is unused (screen readers hear the usual price too).
+- Code review fixes: chat history is trimmed to the last 6 turns (client and server) instead of rejected; joins lock the demo session row so a double-tapped submit can't create two guests; "Post a Google review" requires a 4 to 5 star rating to exist.

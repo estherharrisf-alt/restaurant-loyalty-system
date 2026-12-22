@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import {
   customer,
+  demoSession,
   message,
   offer,
   rating,
@@ -53,6 +54,12 @@ export async function joinGuest(
   const templates = effectiveTemplates(r, session)
 
   return db.transaction(async (tx) => {
+    // Serialise joins per demo session so a double-tapped submit can't create two guests.
+    await tx
+      .select({ id: demoSession.id })
+      .from(demoSession)
+      .where(eq(demoSession.id, session.id))
+      .for('update')
     const existing = await tx
       .select({ id: customer.id, phone: customer.phone })
       .from(customer)

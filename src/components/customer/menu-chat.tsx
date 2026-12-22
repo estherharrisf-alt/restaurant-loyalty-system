@@ -85,6 +85,7 @@ export function MenuChat({
     const history = turns
       .filter((t) => t.id !== 0 && !(t.role === 'assistant' && t.error))
       .map((t) => ({ role: t.role, text: t.text }))
+      .slice(-6)
     setTurns((prev) => [...prev, { id: nextId.current++, role: 'user', text }])
     setInput('')
     setBusy(true)

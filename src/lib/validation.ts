@@ -46,8 +46,9 @@ export const askSchema = z.object({
     .max(300, 'Please keep questions under 300 characters.'),
   history: z
     .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) }))
-    .max(12)
-    .default([]),
+    .max(40)
+    .default([])
+    .transform((turns) => turns.slice(-6)), // only recent context is sent to Claude
 })
 
 export type FieldErrors<T extends string> = Partial<Record<T, string>>

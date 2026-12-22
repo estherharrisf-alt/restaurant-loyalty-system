@@ -45,8 +45,8 @@ export async function rateAction(stars: number) {
 
 export async function googleReviewAction() {
   const { session, now, state } = await requireGuest()
-  const stars = state.latestRating?.stars ?? 5
-  if (stars < 4) redirect('/me/rate')
+  const stars = state.latestRating?.stars
+  if (!stars || stars < 4) redirect('/me/rate')
   await saveRating(state.guest.id, session.id, now, { stars, sentToGoogle: true })
   redirect('/review')
 }
