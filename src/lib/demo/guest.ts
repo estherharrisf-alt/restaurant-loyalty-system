@@ -3,10 +3,9 @@ import { getGuestState, type GuestState } from '@/lib/db/queries/guest'
 import { effectiveOffer, getRestaurant } from '@/lib/db/queries/restaurant'
 import type { OfferSettings, Restaurant } from '@/lib/db/schema'
 import { fireDueTexts } from '@/lib/loyalty/fire'
+import { GUEST_COOKIE } from './cookies'
 import { getDemoContext, type DemoContext } from './session'
 
-/** Which guest this browser is showing on the customer phone (set when they join). */
-export const GUEST_COOKIE = 'cl_guest'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export async function setGuestCookie(customerId: string) {

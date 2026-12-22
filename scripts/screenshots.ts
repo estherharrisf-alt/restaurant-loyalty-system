@@ -22,13 +22,14 @@ const VIEWPORTS = {
     hasTouch: true,
   },
   tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2 },
+  laptop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
 } as const
 
 async function shoot(browser: Browser, theme: 'light' | 'dark') {
   const outDir = `screenshots/${phase.startsWith('production') || phase === 'final' ? phase : `phase-${phase}`}`
   await mkdir(outDir, { recursive: true })
-  for (const kind of ['phone', 'tablet', 'desktop'] as const) {
+  for (const kind of ['phone', 'tablet', 'laptop', 'desktop'] as const) {
     const shots = SCREENS[phase].filter((s) => s.device === kind)
     if (shots.length === 0) continue
     // One context per device and theme: the screens share a demo session, like a real visit.
@@ -45,7 +46,10 @@ async function shoot(browser: Browser, theme: 'light' | 'dark') {
       await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(250)
       const file = `${outDir}/${shot.name}-${theme}.png`
-      await page.screenshot({ path: file, fullPage: kind !== 'phone' || shot.fullPage === true })
+      await page.screenshot({
+        path: file,
+        fullPage: kind === 'desktop' || kind === 'tablet' || shot.fullPage === true,
+      })
       console.log(file)
     }
     await context.close()

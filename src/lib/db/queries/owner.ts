@@ -62,6 +62,7 @@ export type GuestDetail = {
   texts: Message[]
   ratings: Rating[]
   isNew: boolean
+  referredBy: string | null
 }
 
 /** One guest's full history, if the owner can see them. */
@@ -79,5 +80,18 @@ export async function guestDetail(
     guestTexts(guest.id),
     db.select().from(rating).where(eq(rating.customerId, guest.id)).orderBy(desc(rating.createdAt)),
   ])
-  return { guest, offers, texts, ratings, isNew: guest.sessionId === sessionId }
+  const [referrer] = guest.referredBy
+    ? await db
+        .select({ firstName: customer.firstName })
+        .from(customer)
+        .where(eq(customer.id, guest.referredBy))
+    : []
+  return {
+    guest,
+    offers,
+    texts,
+    ratings,
+    isNew: guest.sessionId === sessionId,
+    referredBy: referrer?.firstName ?? null,
+  }
 }

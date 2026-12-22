@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db/client'
 import { customer } from '@/lib/db/schema'
 import { demoNow } from '@/lib/demo/clock'
-import { GUEST_COOKIE } from '@/lib/demo/guest'
+import { GUEST_COOKIE } from '@/lib/demo/cookies'
 import { getDemoContext, setClockOffset } from '@/lib/demo/session'
 import { fireDueTexts } from '@/lib/loyalty/fire'
 

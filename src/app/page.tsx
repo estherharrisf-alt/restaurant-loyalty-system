@@ -62,6 +62,17 @@ export default function SignInPage() {
         ))}
       </section>
 
+      <form action={signIn} className="-mt-4">
+        <input type="hidden" name="role" value="owner" />
+        <input type="hidden" name="next" value="/presenter" />
+        <button
+          type="submit"
+          className="text-accent-text min-h-11 text-sm font-medium underline-offset-2 hover:underline"
+        >
+          Pitching on a laptop? Open presenter mode
+        </button>
+      </form>
+
       <footer className="border-line mt-auto flex flex-col gap-2 border-t pt-4">
         <p className="text-muted text-[13px] leading-normal">
           Sample data only. Texts are simulated on screen and never sent. The demo resets every

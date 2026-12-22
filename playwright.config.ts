@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 
 const PORT = Number(process.env.PORT ?? 3100)
 
@@ -10,7 +10,6 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE_URL ?? `http://localhost:${PORT}`,
-    ...devices['iPhone 13'],
     browserName: 'chromium',
   },
   webServer: process.env.BASE_URL

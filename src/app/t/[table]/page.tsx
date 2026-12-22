@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { CustomerHeader, CustomerScreen, ScreenSkeleton } from '@/components/customer/screen'
 import { JoinForm } from '@/components/customer/join-form'
 import { GiftIcon } from '@/components/ui/icons'
+import { referrerName } from '@/lib/db/queries/guest'
 import { getGuestContext } from '@/lib/demo/guest'
 import { tableSchema } from '@/lib/validation'
 
@@ -27,7 +28,10 @@ async function Welcome({ params, searchParams }: PageProps<'/t/[table]'>) {
   if (!table.success) notFound()
   // Already joined in this browser: go straight to the reward card.
   if (await getGuestContext()) redirect('/me')
-  const prefill = (await searchParams).demo === 'mary' ? MARY : undefined
+  const query = await searchParams
+  const prefill = query.demo === 'mary' ? MARY : undefined
+  const ref = typeof query.ref === 'string' ? query.ref : undefined
+  const invitedBy = ref ? await referrerName(ref) : null
 
   return (
     <>
@@ -40,7 +44,7 @@ async function Welcome({ params, searchParams }: PageProps<'/t/[table]'>) {
           <GiftIcon size={36} strokeWidth={1.6} />
         </span>
         <p className="text-accent-text text-[11px] font-semibold tracking-[0.12em]">
-          A GIFT BEFORE YOU ORDER
+          {invitedBy ? `${invitedBy.toUpperCase()} INVITED YOU` : 'A GIFT BEFORE YOU ORDER'}
         </p>
         <h1 id="gift-title" className="font-display text-[28px] leading-[1.15] font-bold">
           Your first appetizer is on us
@@ -49,7 +53,7 @@ async function Welcome({ params, searchParams }: PageProps<'/t/[table]'>) {
           Join Sinkor Bistro&apos;s guest list to unlock it. Use it today or on your next visit.
         </p>
       </section>
-      <JoinForm table={table.data} prefill={prefill} />
+      <JoinForm table={table.data} prefill={prefill} referralCode={invitedBy ? ref : undefined} />
     </>
   )
 }

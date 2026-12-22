@@ -281,14 +281,14 @@ Each phase ends with: tests green, `code-review` on the diff, screenshots in `sc
 
 ### Phase 3: Presenter and polish
 
-- [ ] `/presenter`: phone frame (customer view) + dashboard side by side, sharing one demo session; "Try it on your own phone" QR
-- [ ] `/join/[token]` for the second device
-- [ ] `/qr`: printable QR cards for tables 1 to 8 (A4, 2×4, print CSS)
-- [ ] Nightly reset route + `vercel.json` cron
-- [ ] Loading, empty and error states (`loading.tsx`, `error.tsx`, `not-found.tsx`, empty tables)
-- [ ] AI route rate limiting and input limits verified
-- [ ] Referral share and landing (stretch, only if time allows)
-- [ ] Playwright e2e: Mary's full story
+- [x] `/presenter`: phone frame (customer view) + dashboard side by side, sharing one demo session; "Try it on your own phone" QR
+- [x] `/join/[token]` for the second device
+- [x] `/qr`: printable QR cards for tables 1 to 8 (A4, 2×4, print CSS)
+- [x] Nightly reset route + `vercel.json` cron
+- [x] Loading, empty and error states (`loading.tsx`, `error.tsx`, `not-found.tsx`, empty tables)
+- [x] AI route rate limiting and input limits verified
+- [x] Referral share and landing (stretch, only if time allows)
+- [x] Playwright e2e: Mary's full story
 
 **Done when:** a full pitch on `/presenter` runs in under 3 minutes; the e2e test passes; the reset route rejects calls without the secret.
 

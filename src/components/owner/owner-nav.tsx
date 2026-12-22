@@ -5,6 +5,11 @@ import { usePathname } from 'next/navigation'
 import { signOut } from '@/actions/auth'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 
+const TOOLS = [
+  { href: '/presenter', label: 'Presenter mode' },
+  { href: '/qr', label: 'Table QR cards' },
+]
+
 const LINKS = [
   { href: '/owner', label: 'Overview' },
   { href: '/owner/customers', label: 'Customers' },
@@ -27,7 +32,7 @@ export function OwnerNavView({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Owner menu"
-      className="border-bubble flex flex-col gap-1.5 border-b px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-[240px] lg:flex-none lg:border-r lg:border-b-0 lg:py-6"
+      className="border-bubble embedded:hidden flex flex-col gap-1.5 border-b px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-[240px] lg:flex-none lg:border-r lg:border-b-0 lg:py-6"
     >
       <div className="flex items-center gap-2 px-3 lg:mb-4 lg:block">
         <div className="mr-auto flex flex-col">
@@ -54,6 +59,18 @@ export function OwnerNavView({ pathname }: { pathname: string }) {
             </li>
           )
         })}
+      </ul>
+      <ul className="border-bubble mt-2 hidden flex-col gap-1 border-t pt-3 lg:flex">
+        {TOOLS.map((tool) => (
+          <li key={tool.href}>
+            <Link
+              href={tool.href}
+              className="text-muted hover:text-ink flex min-h-11 items-center rounded-[10px] px-3 text-sm"
+            >
+              {tool.label}
+            </Link>
+          </li>
+        ))}
       </ul>
       <div className="mt-auto hidden items-center justify-between px-1 lg:flex">
         <SignOut />

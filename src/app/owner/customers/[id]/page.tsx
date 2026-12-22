@@ -38,7 +38,7 @@ async function Customer({ params }: Pick<PageProps<'/owner/customers/[id]'>, 'pa
   const demo = await getDemoContext()
   const detail = await guestDetail(demo.session.id, id)
   if (!detail) notFound()
-  const { guest, offers, texts, ratings, isNew } = detail
+  const { guest, offers, texts, ratings, isNew, referredBy } = detail
   const welcome = offers.find((o) => o.type === 'welcome')
 
   const facts: [string, string][] = [
@@ -46,6 +46,7 @@ async function Customer({ params }: Pick<PageProps<'/owner/customers/[id]'>, 'pa
     ['Birthday month', formatMonth(guest.birthdayMonth)],
     ['Joined', `${formatShortDate(guest.joinedAt)} at table ${guest.tableNumber}`],
     ['Visits', String(guest.visitCount)],
+    ...(referredBy ? ([['Referred by', referredBy]] as [string, string][]) : []),
   ]
 
   return (

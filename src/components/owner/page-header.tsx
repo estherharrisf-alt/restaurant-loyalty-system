@@ -32,7 +32,7 @@ export function OwnerSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading">
       <div className="bg-chip h-14 w-64 animate-pulse rounded-xl" />
-      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="bg-chip h-28 animate-pulse rounded-2xl" />
         ))}

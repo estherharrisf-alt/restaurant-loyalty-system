@@ -21,7 +21,11 @@ export async function joinAction(_prev: JoinState, formData: FormData): Promise<
   const raw = Object.fromEntries(
     ['firstName', 'phone', 'birthdayMonth', 'table'].map((k) => [k, String(formData.get(k) ?? '')]),
   )
-  const parsed = joinSchema.safeParse(raw)
+  const ref = formData.get('ref')
+  const parsed = joinSchema.safeParse({
+    ...raw,
+    ref: typeof ref === 'string' && ref ? ref : undefined,
+  })
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: raw }
 
   const { session, now } = await getDemoContext()

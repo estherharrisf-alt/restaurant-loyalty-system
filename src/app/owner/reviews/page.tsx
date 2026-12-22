@@ -40,7 +40,7 @@ async function Reviews() {
         subtitle="Happy guests are sent to Google. Unhappy guests talk to you privately first."
         demo={demo}
       />
-      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
         <StatTile
           label="Average rating"
           value={stats.averageRating === null ? '-' : stats.averageRating.toFixed(1)}

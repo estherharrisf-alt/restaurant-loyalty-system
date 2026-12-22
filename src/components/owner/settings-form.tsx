@@ -8,8 +8,13 @@ import type { MessageTemplateKey, MessageTemplates, OfferSettings } from '@/lib/
 import { TEMPLATE_INFO, TEMPLATE_VARIABLES } from '@/lib/loyalty/templates'
 import { Panel } from './parts'
 
-// Referral texts stay hidden until referrals are built (a stretch goal).
-const EDITABLE: MessageTemplateKey[] = ['welcome', 'reminder', 'last_chance', 'birthday']
+const EDITABLE: MessageTemplateKey[] = [
+  'welcome',
+  'reminder',
+  'last_chance',
+  'birthday',
+  'referral',
+]
 
 export function SettingsForm({
   offer,
@@ -96,7 +101,7 @@ export function SettingsForm({
             ))}
             <p className="text-muted text-xs leading-normal">
               Placeholders:{' '}
-              {TEMPLATE_VARIABLES.filter((v) => v !== 'referralLink').map((v, i) => (
+              {TEMPLATE_VARIABLES.map((v, i) => (
                 <span key={v}>
                   {i > 0 && ', '}
                   <code className="bg-chip text-ink-2 rounded px-1 py-0.5">{`{${v}}`}</code>

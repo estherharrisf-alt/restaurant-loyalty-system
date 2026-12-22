@@ -19,7 +19,17 @@ import { referralLink, renderText } from '@/lib/loyalty/texts'
 import { siteUrl } from '@/lib/site'
 import { effectiveOffer, effectiveTemplates, getRestaurant } from './restaurant'
 
-export type JoinInput = { firstName: string; phone: string; birthdayMonth: number; table: number }
+export type JoinInput = {
+  firstName: string
+  phone: string
+  birthdayMonth: number
+  table: number
+  /** Referral code of the guest who shared the link, if any. */
+  ref?: string
+}
+
+/** Days a referral reward (a free drink) stays valid. */
+export const REFERRAL_REWARD_DAYS = 30
 
 /** Digits only, so "+231 77 000 1234" and "231770001234" are the same guest. */
 export function phoneKey(phone: string): string {
@@ -67,6 +77,14 @@ export async function joinGuest(
     const match = existing.find((c) => phoneKey(c.phone) === phoneKey(input.phone))
     if (match) return { customerId: match.id, existing: true }
 
+    // Only a guest from this same demo can earn a referral reward (sample data stays shared).
+    const [referrer] = input.ref
+      ? await tx
+          .select()
+          .from(customer)
+          .where(and(eq(customer.referralCode, input.ref), eq(customer.sessionId, session.id)))
+      : []
+
     const [guest] = await insertWithUniqueCode(
       () => makeReferralCode(input.firstName),
       (code) =>
@@ -82,6 +100,7 @@ export async function joinGuest(
             tableNumber: input.table,
             visitCount: 1,
             referralCode: code,
+            referredBy: referrer?.id ?? null,
           })
           .returning(),
     )
@@ -104,6 +123,22 @@ export async function joinGuest(
           .returning(),
     )
 
+    if (referrer) {
+      await insertWithUniqueCode(
+        () => makeOfferCode(referrer.firstName),
+        (code) =>
+          tx.insert(offer).values({
+            customerId: referrer.id,
+            sessionId: session.id,
+            code,
+            type: 'referral',
+            title: 'Free drink',
+            createdAt: now,
+            expiresAt: offerExpiry(now, REFERRAL_REWARD_DAYS),
+          }),
+      )
+    }
+
     const ctx = {
       templates,
       restaurantName: r.name,
@@ -117,6 +152,7 @@ export async function joinGuest(
       joinedAt: now,
       birthdayMonth: input.birthdayMonth,
       welcomeExpiresAt: expiresAt,
+      includeReferral: true,
     })
     await tx.insert(message).values(
       plan.map((p) => {
@@ -208,4 +244,14 @@ export async function countScheduledTexts(guestId: string): Promise<number> {
       and(eq(message.customerId, guestId), isNull(message.sentAt), isNull(message.cancelledAt)),
     )
   return row?.n ?? 0
+}
+
+/** First name of the guest whose referral link was used, for the "invited by" note. */
+export async function referrerName(ref: string): Promise<string | null> {
+  if (!/^[a-z]+-[a-z0-9]{3}$/.test(ref)) return null
+  const [row] = await db
+    .select({ firstName: customer.firstName })
+    .from(customer)
+    .where(eq(customer.referralCode, ref))
+  return row?.firstName ?? null
 }

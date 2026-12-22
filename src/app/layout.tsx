@@ -24,10 +24,11 @@ export const viewport: Viewport = {
   ],
 }
 
-// Applies the saved theme before first paint, so dark mode never flashes light.
+// Before first paint: applies the saved theme (no light flash in dark mode) and marks
+// pages shown inside the presenter view's frames.
 const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`
+)});if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(window.self!==window.top)document.documentElement.setAttribute("data-embedded","")})()`
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

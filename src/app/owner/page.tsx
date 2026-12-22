@@ -37,7 +37,7 @@ async function Overview() {
     <>
       <PageHeader title="Overview" subtitle={subtitle} demo={demo} />
 
-      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
         <StatTile
           label="Guests joined"
           value={String(stats.joined)}

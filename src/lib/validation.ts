@@ -26,6 +26,11 @@ export const joinSchema = z.object({
     .min(1, 'Please choose your birthday month.')
     .max(12),
   table: tableSchema,
+  ref: z
+    .string()
+    .regex(/^[a-z]+-[a-z0-9]{3}$/)
+    .optional()
+    .catch(undefined), // a bad referral code never blocks joining
 })
 
 export const starsSchema = z.coerce.number().int().min(1).max(5)
@@ -92,5 +97,5 @@ export const settingsSchema = z.object({
   reminder: templateText,
   last_chance: templateText,
   birthday: templateText,
-  referral: templateText.optional(), // shown once referrals are built
+  referral: templateText,
 })

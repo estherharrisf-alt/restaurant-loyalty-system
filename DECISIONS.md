@@ -72,3 +72,21 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - Star distribution bars use a chart colour (#0E8C7E light, #20B2A0 dark) that passed the dataviz palette validator on both surfaces; the brand teals failed its chroma and lightness checks. Each bar shows its count, so colour carries nothing alone.
 - Live updates also pause in background tabs by design; on screen and in presenter mode both views stay live.
 - Pure dashboard maths lives in `src/lib/owner/stats.ts` (no database import), so it is unit-tested and safe to share.
+
+## Phase 3: Presenter and polish
+
+- Presenter mode is two same-origin iframes (phone scaled to fit the height, dashboard filling the rest), so both views share the browser's demo session; "Restart pitch" runs the demo reset and reloads both frames.
+- Pages inside the presenter frames get a `data-embedded` flag (set before paint); the owner menu hides there to give the dashboard the full height. "Exit" opens the normal dashboard.
+- The pitch script strip names the 5 steps (Join, Ask, Rate, Time, Return) so a first-time presenter can follow the story.
+- "Try it on your own phone" is a QR code to `/join/<session id>`, which moves that phone into the presenter's demo as a new guest. The session id is unguessable, so sharing it only exposes that one demo.
+- The start page has a "Pitching on a laptop? Open presenter mode" link that signs in as Owner and opens the presenter view.
+- Stat tiles go to 4 across from 768 px (they fit in the presenter's dashboard frame at 1280 px).
+- QR cards are always black on white (also in dark mode) so phone cameras and printers read them; 2 × 4 cards per A4 sheet with dashed cut lines.
+- The cron reset route compares the bearer token in constant time and returns 401 without it (or when `CRON_SECRET` isn't set). Schedule: `0 3 * * *` (03:00 UTC).
+- Security headers on every page: `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` (only the presenter view can frame the app), `nosniff`, a strict referrer policy and a minimal permissions policy; the `X-Powered-By` header is off.
+- Custom 404 ("We can't find that page", mentions the nightly reset), a root error screen with "Try again", and a self-contained global error page.
+- Referrals (stretch goal, built): new guests get a bring-a-friend text on day 5 with their link `/r/<name-xxx>`. The link moves the friend's browser into the referrer's demo, shows "MARY INVITED YOU", and on joining gives the referrer a "Free drink" code valid 30 days. Sample guests' links work but earn nothing (shared data stays read-only). A referrer who opens their own link lands on their share page.
+- The reward card lists extra live rewards (birthday dessert, free drinks) under the welcome offer, and its quiet links became "Texts (n)" and "Bring a friend".
+- The share page uses the phone's native share sheet where available, otherwise copies the link.
+- The end-to-end test walks the whole pitch, including the referral from a second browser, in about 13 seconds.
+- The presenter's phone bezel is a fixed dark grey in both themes so it always reads as a device.

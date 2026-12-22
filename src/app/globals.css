@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Pages shown inside the presenter view's frames. */
+@custom-variant embedded (&:where([data-embedded] *));
 
 /* Design tokens: mockups/design-tokens.md. Light is the default. */
 :root {
@@ -94,5 +96,25 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable table cards: one A4 sheet, 2 x 4 cards with cut lines. */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .qr-sheet {
+    grid-template-rows: repeat(4, 1fr);
+    height: 277mm;
+  }
+  .qr-card {
+    justify-content: center;
+    padding: 4mm;
   }
 }

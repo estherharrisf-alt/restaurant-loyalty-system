@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 export type Shot = {
   name: string
-  device: 'phone' | 'tablet' | 'desktop'
+  device: 'phone' | 'tablet' | 'laptop' | 'desktop'
   fullPage?: boolean
   run: (page: Page) => Promise<void>
 }
@@ -181,6 +181,81 @@ const ownerAndWaiter: Shot[] = [
   },
 ]
 
+const frames = (page: Page) => ({
+  phone: page.frameLocator('iframe[title^="Mary"]'),
+  dash: page.frameLocator('iframe[title="Owner dashboard"]'),
+})
+
+/** Presenter mode on a 1280 px laptop, plus the phase 3 extras. */
+const presenterAndPolish: Shot[] = [
+  {
+    name: '13-presenter-start',
+    device: 'laptop',
+    run: async (page) => {
+      await page.goto('/')
+      await page.getByRole('button', { name: /presenter mode/ }).click()
+      await page.waitForURL(/presenter/)
+      await frames(page).phone.getByLabel('First name').waitFor()
+      await frames(page).dash.getByText('Sample data for Sinkor Bistro').waitFor()
+    },
+  },
+  {
+    name: '13-presenter-joined',
+    device: 'laptop',
+    run: async (page) => {
+      const { phone, dash } = frames(page)
+      await phone.getByRole('button', { name: 'Unlock my gift' }).click()
+      await phone.getByText('YOUR UNIQUE CODE').waitFor()
+      await dash.getByText('Mary joined from table 4').waitFor({ timeout: 10_000 })
+    },
+  },
+  {
+    name: '13-presenter-texts-arrived',
+    device: 'laptop',
+    run: async (page) => {
+      const { phone, dash } = frames(page)
+      await phone.getByRole('link', { name: /Rate your visit/ }).click()
+      await phone.getByRole('button', { name: '5 stars' }).click()
+      await phone.getByRole('button', { name: 'Post a Google review' }).click()
+      await phone.getByRole('link', { name: 'See your texts' }).click()
+      await phone.getByText('Simulated texts').waitFor()
+      await dash.getByRole('button', { name: 'Fast-forward 14 days' }).click()
+      await phone.getByText(/Happy birthday month/).waitFor({ timeout: 10_000 })
+    },
+  },
+  {
+    name: '13-presenter-redeemed',
+    device: 'laptop',
+    run: async (page) => {
+      const { phone, dash } = frames(page)
+      await phone.getByRole('button', { name: /Mary returns/ }).click()
+      await phone.getByRole('button', { name: 'Mark as redeemed' }).click()
+      await phone.getByText(/Visit 2 recorded/).waitFor()
+      await dash.locator('tbody tr').first().getByText('Redeemed').waitFor({ timeout: 10_000 })
+    },
+  },
+  {
+    name: '13-presenter-own-phone-qr',
+    device: 'laptop',
+    run: async (page) => {
+      await page.getByText('Try it on your own phone').click()
+    },
+  },
+  {
+    name: '14-qr-cards',
+    device: 'desktop',
+    run: async (page) => {
+      await page.goto('/')
+      await page.getByRole('button', { name: /Owner/ }).click()
+      await page.waitForURL(/\/owner$/)
+      await page.goto('/qr', { waitUntil: 'networkidle' })
+    },
+  },
+  { name: '_phone-mary', device: 'phone', run: joinAsMaryAndRate },
+  { name: '16-bring-a-friend', device: 'phone', run: go('/me/refer') },
+  { name: '15-not-found', device: 'phone', run: go('/no-such-page') },
+]
+
 /** Screens captured at the end of each phase. */
 export const SCREENS: Record<string, Shot[]> = {
   '0': [
@@ -189,4 +264,5 @@ export const SCREENS: Record<string, Shot[]> = {
   ],
   '1': customerFlow,
   '2': ownerAndWaiter,
+  '3': presenterAndPolish,
 }

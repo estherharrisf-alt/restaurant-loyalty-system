@@ -2,6 +2,8 @@
 
 export const DEMO_COOKIE = 'cl_demo'
 export const ROLE_COOKIE = 'cl_role'
+/** Which guest this browser shows on the customer phone (set when they join). */
+export const GUEST_COOKIE = 'cl_guest'
 export const DEMO_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
 export const ROLES = ['customer', 'owner', 'waiter'] as const

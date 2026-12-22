@@ -34,17 +34,17 @@ sudo -u postgres createdb -O corex corex_loyalty
 
 ## Useful scripts
 
-| Command                                        | What it does                                                                 |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`                                     | Development server                                                           |
-| `pnpm build && pnpm start`                     | Production build and server                                                  |
-| `pnpm db:generate`                             | Create a migration after changing `src/lib/db/schema.ts`                     |
-| `pnpm db:migrate`                              | Apply migrations                                                             |
-| `pnpm db:seed` / `pnpm db:reset`               | Wipe everything (all visitors' demo sessions too) and reload the sample data |
-| `pnpm test`                                    | Unit tests (Vitest)                                                          |
-| `pnpm test:e2e`                                | End-to-end test of Mary's story (Playwright)                                 |
-| `pnpm lint` · `pnpm typecheck` · `pnpm format` | Code quality                                                                 |
-| `pnpm screenshots <phase>`                     | HD screenshots (light and dark) into `screenshots/` from a running server    |
+| Command                                        | What it does                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                     | Development server                                                                                  |
+| `pnpm build && pnpm start`                     | Production build and server                                                                         |
+| `pnpm db:generate`                             | Create a migration after changing `src/lib/db/schema.ts`                                            |
+| `pnpm db:migrate`                              | Apply migrations                                                                                    |
+| `pnpm db:seed` / `pnpm db:reset`               | Wipe everything (all visitors' demo sessions too) and reload the sample data                        |
+| `pnpm test`                                    | Unit tests (Vitest)                                                                                 |
+| `pnpm test:e2e`                                | End-to-end test of Mary's story (Playwright; starts its own server on port 3100, or set `BASE_URL`) |
+| `pnpm lint` · `pnpm typecheck` · `pnpm format` | Code quality                                                                                        |
+| `pnpm screenshots <phase>`                     | HD screenshots (light and dark) into `screenshots/` from a running server                           |
 
 ## How the demo works
 
@@ -52,6 +52,13 @@ sudo -u postgres createdb -O corex corex_loyalty
 - **Private demo per browser:** each browser gets its own demo session. The 40 sample guests are shared and read-only; your Mary, her texts and your clock belong to you.
 - **Demo clock:** the owner can fast-forward 1, 7 or 14 days. Scheduled texts fire as the clock passes their due time.
 - **AI menu:** with `ANTHROPIC_API_KEY` set, answers come from Claude using only the menu data. Without a key, a scripted engine answers from the same menu data. No code change is needed to switch.
+
+## Presenting
+
+- **Presenter mode:** on the start page, tap "Pitching on a laptop? Open presenter mode" (or Owner → Presenter mode). Mary's phone and the owner dashboard sit side by side and share one demo. The strip at the top is the 5-step pitch script; "Restart pitch" clears the story.
+- **Try it on your own phone:** the presenter's QR code joins the same demo from a real phone, so the guest appears on the dashboard.
+- **Table QR cards:** Owner → Table QR cards prints eight A4 cards (tables 1 to 8).
+- **Bring a friend:** Mary's reward card links to her share page; a friend who opens the link joins the same demo and Mary earns a free drink.
 
 ## Reset
 

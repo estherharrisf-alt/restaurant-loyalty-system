@@ -22,13 +22,22 @@ const MONTHS = [
 
 type Prefill = { firstName: string; phone: string; birthdayMonth: string }
 
-export function JoinForm({ table, prefill }: { table: number; prefill?: Prefill }) {
+export function JoinForm({
+  table,
+  prefill,
+  referralCode,
+}: {
+  table: number
+  prefill?: Prefill
+  referralCode?: string
+}) {
   const [state, action, pending] = useActionState<JoinState, FormData>(joinAction, {})
   const value = (key: keyof Prefill) => state.values?.[key] ?? prefill?.[key] ?? ''
 
   return (
     <form action={action} className="flex flex-1 flex-col gap-5" noValidate>
       <input type="hidden" name="table" value={table} />
+      {referralCode && <input type="hidden" name="ref" value={referralCode} />}
       <div className="flex flex-col gap-3.5">
         <Field id="firstName" label="First name" error={state.errors?.firstName}>
           {(aria) => (

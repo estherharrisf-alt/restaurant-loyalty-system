@@ -6,7 +6,7 @@ import { Countdown } from '@/components/customer/countdown'
 import { LinkButton } from '@/components/ui/button'
 import { SparkleIcon } from '@/components/ui/icons'
 import { getGuestContext } from '@/lib/demo/guest'
-import { isExpired } from '@/lib/demo/clock'
+import { formatShortDate, isExpired } from '@/lib/demo/clock'
 
 export const metadata: Metadata = { title: 'Your reward' }
 
@@ -24,7 +24,11 @@ async function Reward() {
   const ctx = await getGuestContext()
   if (!ctx) redirect('/t/4')
   const { state, now, offerSettings } = ctx
-  const { guest, welcome, texts } = state
+  const { guest, welcome, texts, offers } = state
+  // Birthday and referral rewards that are still usable.
+  const extras = offers.filter(
+    (o) => o.type !== 'welcome' && !o.redeemedAt && !isExpired(o.expiresAt, now),
+  )
   const redeemed = welcome.redeemedAt !== null
   const expired = !redeemed && isExpired(welcome.expiresAt, now)
   const status = redeemed ? 'Redeemed' : expired ? 'Expired' : null
@@ -69,6 +73,28 @@ async function Reward() {
         <Countdown createdAt={welcome.createdAt} expiresAt={welcome.expiresAt} now={now} />
       )}
 
+      {extras.length > 0 && (
+        <section aria-label="More rewards" className="flex flex-col gap-2">
+          {extras.map((o) => (
+            <div
+              key={o.id}
+              className="border-line flex items-center gap-3 rounded-[14px] border px-4 py-3"
+            >
+              <div className="flex flex-1 flex-col gap-0.5">
+                <span className="text-sm font-semibold">{o.title}</span>
+                <span className="text-muted text-xs">
+                  {o.type === 'birthday' ? 'Birthday treat' : 'For bringing a friend'} · until{' '}
+                  {formatShortDate(o.expiresAt)}
+                </span>
+              </div>
+              <span className="font-display text-accent-text text-base font-bold tracking-wide">
+                {o.code}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
       <nav aria-label="Next steps" className="mt-auto flex flex-col gap-2.5">
         <LinkButton href="/me/menu">
           <SparkleIcon size={18} />
@@ -77,9 +103,14 @@ async function Reward() {
         <LinkButton href="/me/rate" variant="secondary">
           Finished eating? Rate your visit
         </LinkButton>
-        <LinkButton href="/me/texts" variant="ghost">
-          Texts from Sinkor Bistro ({texts.length})
-        </LinkButton>
+        <div className="grid grid-cols-2">
+          <LinkButton href="/me/texts" variant="ghost">
+            Texts ({texts.length})
+          </LinkButton>
+          <LinkButton href="/me/refer" variant="ghost">
+            Bring a friend
+          </LinkButton>
+        </div>
       </nav>
     </>
   )
