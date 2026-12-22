@@ -98,3 +98,9 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
   - AI questions are also limited per network address (60 an hour) in a new `rate_limit` table, keyed by a salted SHA-256 of the IP (raw addresses are never stored), so scripts that drop cookies can't drain the AI credit. The per-session limit (20 an hour) moved to the same table and the old `demo_session` counter columns were dropped.
 - Owner and waiter Server Actions don't check the role cookie: by design, every action only touches the caller's own demo session, so a direct call can't affect other visitors.
 - The migrate script prints the underlying database error (it shows up in Vercel build logs).
+- Vercel project `corex-loyalty-demo`, linked to the GitHub repo; production branch `main` (each push to `main` deploys). Preview builds for the `claude/*` working branches are turned off in `vercel.json`.
+- Vercel Authentication now protects preview deployments only (the new-project default protected every `*.vercel.app` URL, which would have hidden the public demo).
+- Node 24 LTS; functions run in Frankfurt (`fra1`), the closest region to Monrovia offered; Neon should be created in Frankfurt (eu-central-1) to sit next to them.
+- `CRON_SECRET` is a random 43-character value stored as a sensitive variable (production and preview); it is not kept anywhere else.
+- `NEXT_PUBLIC_SITE_URL` is not set: on Vercel the app uses `VERCEL_PROJECT_PRODUCTION_URL`, so QR codes and links always point at the production address.
+- Live AI through Vercel AI Gateway: `ANTHROPIC_API_KEY` = a Gateway key valid 1 year with a $5 monthly budget (alerts at 75% and 100%), `ANTHROPIC_BASE_URL=https://ai-gateway.vercel.sh`, `ANTHROPIC_MODEL=anthropic/claude-haiku-5-5` (supports structured output on the Gateway). When the budget or free credit runs out, the scripted engine answers.

@@ -294,10 +294,10 @@ Each phase ends with: tests green, `code-review` on the diff, screenshots in `sc
 
 ### Phase 4: Deploy
 
-- [ ] `security-review` on the codebase
-- [ ] Vercel project linked to GitHub, production branch `main`
+- [x] `security-review` on the codebase
+- [x] Vercel project linked to GitHub, production branch `main`
 - [ ] Neon Free provisioned through the Marketplace (your one click)
-- [ ] Env vars: `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`; `ANTHROPIC_API_KEY` left unset (or the AI Gateway option, if you approve)
+- [x] Env vars: `CRON_SECRET`, AI Gateway key, base URL and model (approved by Esther); `NEXT_PUBLIC_SITE_URL` not needed on Vercel
 - [ ] Migrations + seed on first deploy, cron registered
 - [ ] Smoke test of the full story on production, screenshots in `screenshots/production/`
 
