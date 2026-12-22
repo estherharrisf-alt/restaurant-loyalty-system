@@ -19,7 +19,7 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - Offer codes: 2 letters + dash + 4 characters from an alphabet without I, O, 0 and 1; the first letter is the guest's initial when possible; each code holds at least one digit and one letter.
 - Birthday codes keep the guest's prefix and start with B (MJ-B7KR); referral slugs are `firstname-xxx`.
 - Seed is deterministic (fixed PRNG seed) and relative to the moment it runs; the 5 most recent guests match the dashboard mock-up (Kebeh, Emmanuel, Musu, James, Fatu).
-- Seed targets: 40 guests, 26 welcome offers redeemed, 16 came back, average rating about 4.6, 11 sent to Google (12 once Mary rates 5 stars).
+- Seed targets match the dashboard mock-up once Mary joins and rates 5 stars: 41 joined, 27 redeemed (66%), 16 came back (39%), average 4.6, 12 sent to Google.
 - Seeded guests who reach their birthday month also get a "Free dessert" offer valid to the end of that month.
 - A text that would land after its offer expires is not planned (matters only if the owner shortens the offer).
 - Role and demo-session cookies are not signed: roles are a demo convenience and the session id is unguessable. This removed the planned `SESSION_SECRET`.

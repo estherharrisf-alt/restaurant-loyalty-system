@@ -22,11 +22,12 @@ describe('sample data', () => {
 
   it('gives the dashboard believable headline numbers', () => {
     const welcome = rows.offers.filter((o) => o.type === 'welcome')
-    expect(welcome.filter((o) => o.redeemedAt).length).toBe(26)
+    expect(welcome.filter((o) => o.redeemedAt).length).toBe(27)
     expect(rows.customers.filter((c) => (c.visitCount ?? 1) >= 2).length).toBe(16)
     const avg = rows.ratings.reduce((s, r) => s + r.stars, 0) / rows.ratings.length
-    expect(avg).toBeGreaterThan(4.5)
-    expect(avg).toBeLessThan(4.8)
+    // With Mary's 5 stars the dashboard shows 4.6, as in the mock-up.
+    expect(((avg * rows.ratings.length + 5) / (rows.ratings.length + 1)).toFixed(1)).toBe('4.6')
+    expect(rows.ratings.filter((r) => r.sentToGoogle).length).toBe(12)
   })
 
   it('never has a text sent in the future or both sent and cancelled', () => {

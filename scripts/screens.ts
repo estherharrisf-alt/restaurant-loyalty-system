@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 export type Shot = {
   name: string
-  device: 'phone' | 'desktop'
+  device: 'phone' | 'tablet' | 'desktop'
   fullPage?: boolean
   run: (page: Page) => Promise<void>
 }
@@ -100,6 +100,87 @@ const customerFlow: Shot[] = [
   },
 ]
 
+async function joinAsMaryAndRate(page: Page) {
+  await page.goto('/t/4?demo=mary', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Unlock my gift' }).click()
+  await page.getByText('YOUR UNIQUE CODE').waitFor()
+  await page.goto('/me/rate', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: '5 stars' }).click()
+  await page.getByText('Glad you enjoyed it!').waitFor()
+  await page.waitForLoadState('networkidle')
+}
+
+const ownerSignIn = async (page: Page) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Owner/ }).click()
+  await page.waitForURL(/\/owner$/)
+}
+
+/** Owner and waiter screens with Mary in the story. */
+const ownerAndWaiter: Shot[] = [
+  { name: '_owner-sign-in', device: 'desktop', run: ownerSignIn },
+  { name: '_mary-joins', device: 'desktop', run: joinAsMaryAndRate },
+  { name: '08-dashboard', device: 'desktop', run: go('/owner') },
+  {
+    name: '08-dashboard-after-fast-forward',
+    device: 'desktop',
+    run: async (page) => {
+      await page.getByRole('button', { name: 'Fast-forward 14 days' }).click()
+      await page.getByText('(+14 days)').waitFor()
+      await page.waitForLoadState('networkidle')
+    },
+  },
+  { name: '09-customers', device: 'desktop', run: go('/owner/customers') },
+  {
+    name: '09-customer-detail',
+    device: 'desktop',
+    run: async (page) => {
+      await page.locator('main').getByRole('link', { name: 'Mary', exact: true }).click()
+      await page.getByRole('heading', { name: 'Mary', level: 1 }).waitFor()
+      await page.waitForLoadState('networkidle')
+    },
+  },
+  { name: '10-offers-and-texts', device: 'desktop', run: go('/owner/offers') },
+  { name: '11-reviews', device: 'desktop', run: go('/owner/reviews') },
+  { name: '12-menu-for-ai', device: 'desktop', run: go('/owner/menu') },
+  { name: '_tablet-owner', device: 'tablet', run: ownerSignIn },
+  { name: '_tablet-mary', device: 'tablet', run: joinAsMaryAndRate },
+  { name: '08-dashboard-tablet', device: 'tablet', run: go('/owner') },
+  { name: '_phone-mary', device: 'phone', run: joinAsMaryAndRate },
+  {
+    name: '07-redeem-valid',
+    device: 'phone',
+    run: async (page) => {
+      await page.goto('/me/texts', { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: /returns: redeem the code/ }).click()
+      await page.getByText('Valid code').waitFor()
+    },
+  },
+  {
+    name: '07-redeem-done',
+    device: 'phone',
+    run: async (page) => {
+      await page.getByRole('button', { name: 'Mark as redeemed' }).click()
+      await page.getByText(/Visit 2 recorded/).waitFor()
+    },
+  },
+  {
+    name: '07-redeem-not-found',
+    device: 'phone',
+    run: async (page) => {
+      await page.getByRole('button', { name: 'Check another code' }).click()
+      await page.getByLabel("Customer's code").fill('ZZ-9999')
+      await page.getByRole('button', { name: 'Check', exact: true }).click()
+      await page.getByText('Not found').waitFor()
+    },
+  },
+  {
+    name: '06-reward-redeemed',
+    device: 'phone',
+    run: go('/me'),
+  },
+]
+
 /** Screens captured at the end of each phase. */
 export const SCREENS: Record<string, Shot[]> = {
   '0': [
@@ -107,4 +188,5 @@ export const SCREENS: Record<string, Shot[]> = {
     { name: '01-sign-in-desktop', device: 'desktop', run: go('/') },
   ],
   '1': customerFlow,
+  '2': ownerAndWaiter,
 }

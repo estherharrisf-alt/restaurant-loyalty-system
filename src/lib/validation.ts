@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TEMPLATE_VARIABLES } from '@/lib/loyalty/templates'
 
 // Shared server-side validation. Every Server Action and route parses input with these.
 
@@ -62,3 +63,34 @@ export function fieldErrors<T extends string>(error: z.ZodError): FieldErrors<T>
   }
   return out as FieldErrors<T>
 }
+
+const KNOWN_VARIABLES = new Set<string>(TEMPLATE_VARIABLES)
+
+const templateText = z
+  .string()
+  .trim()
+  .min(10, 'Please write at least 10 characters.')
+  .max(320, 'Keep texts under 320 characters (two SMS).')
+  .refine(
+    (text) => [...text.matchAll(/\{(\w+)\}/g)].every((m) => KNOWN_VARIABLES.has(m[1])),
+    'Only use the placeholders listed below the form.',
+  )
+
+export const settingsSchema = z.object({
+  title: z.string().trim().min(3, 'Please name the offer.').max(40, 'Keep it under 40 characters.'),
+  description: z
+    .string()
+    .trim()
+    .min(3, 'Please describe the offer.')
+    .max(80, 'Keep it under 80 characters.'),
+  validityDays: z.coerce
+    .number({ message: 'Choose between 1 and 60 days.' })
+    .int('Use whole days.')
+    .min(1, 'Choose between 1 and 60 days.')
+    .max(60, 'Choose between 1 and 60 days.'),
+  welcome: templateText,
+  reminder: templateText,
+  last_chance: templateText,
+  birthday: templateText,
+  referral: templateText.optional(), // shown once referrals are built
+})

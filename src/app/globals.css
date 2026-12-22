@@ -20,6 +20,7 @@
   --accent-text: #19746a;
   --on-accent: #04211f;
   --star: #f5b83d;
+  --chart: #0e8c7e; /* validated for charts on white (dataviz validator) */
   color-scheme: light;
 }
 
@@ -40,6 +41,7 @@
   --accent-text: #2dd4bf;
   --on-accent: #04211f;
   --star: #f5b83d;
+  --chart: #20b2a0; /* validated for charts on the dark surface */
   color-scheme: dark;
 }
 
@@ -60,6 +62,7 @@
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
   --color-star: var(--star);
+  --color-chart: var(--chart);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
 }

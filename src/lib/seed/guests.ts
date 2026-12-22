@@ -73,10 +73,10 @@ const OLDER_NAMES = [
   'Dekontee',
 ]
 
-// Ratings for the 35 older guests: 23 five-star, 4 four-star, one 3, one 2, six unrated.
+// Ratings for the 35 older guests: 22 five-star, 5 four-star, one 3, one 2, six unrated.
 const OLDER_STARS = [
   5,
-  5,
+  4,
   4,
   5,
   5,
@@ -115,10 +115,10 @@ const LOW_FEEDBACK: Record<number, string> = {
   2: 'The music was too loud to hold a conversation.',
   3: 'The burger was good but the fries were soggy.',
 }
-// Which older guests redeemed (23) and came back (13): returning guests always redeemed.
+// Which older guests redeemed (24) and came back (13): returning guests always redeemed.
 const OLDER_RETURNED = new Set([0, 2, 4, 6, 9, 11, 14, 17, 20, 23, 26, 29, 32])
-const OLDER_REDEEMED = new Set([...OLDER_RETURNED, 1, 3, 7, 10, 13, 16, 19, 22, 27, 31])
-const OLDER_GOOGLE = new Set([0, 3, 6, 8, 12, 15, 18, 21, 24])
+const OLDER_REDEEMED = new Set([...OLDER_RETURNED, 1, 3, 7, 10, 13, 16, 19, 22, 25, 27, 31])
+const OLDER_GOOGLE = new Set([0, 3, 6, 8, 12, 15, 18, 21, 24, 26])
 
 function olderSpecs(rng: () => number): GuestSpec[] {
   return OLDER_NAMES.map((name, i) => {
