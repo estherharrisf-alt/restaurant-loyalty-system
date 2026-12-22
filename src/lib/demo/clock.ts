@@ -13,10 +13,19 @@ export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS)
 }
 
-/** Whole days left before `expiresAt`, rounded up; 0 once expired. */
+/**
+ * When an offer issued at `issuedAt` stops working: the end of its last calendar day.
+ * "Valid 14 days" from Dec 21 means usable until the end of Jan 4.
+ */
+export function offerExpiry(issuedAt: Date, validityDays: number): Date {
+  const last = addDays(issuedAt, validityDays)
+  return new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() + 1) - 1)
+}
+
+/** Calendar days left until the expiry day; 0 on the last day and once expired. */
 export function daysLeft(expiresAt: Date, now: Date): number {
-  const ms = expiresAt.getTime() - now.getTime()
-  return ms <= 0 ? 0 : Math.ceil(ms / DAY_MS)
+  if (expiresAt.getTime() <= now.getTime()) return 0
+  return Math.max(0, calendarDaysBetween(now, expiresAt))
 }
 
 export function isExpired(expiresAt: Date, now: Date): boolean {

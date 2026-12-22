@@ -31,7 +31,11 @@ async function shoot(browser: Browser, theme: 'light' | 'dark') {
     const shots = SCREENS[phase].filter((s) => s.device === kind)
     if (shots.length === 0) continue
     // One context per device and theme: the screens share a demo session, like a real visit.
-    const context = await browser.newContext({ ...VIEWPORTS[kind], baseURL: base })
+    const context = await browser.newContext({
+      ...VIEWPORTS[kind],
+      baseURL: base,
+      reducedMotion: 'reduce', // AI answers appear at once, so shots are repeatable
+    })
     await context.addInitScript((t: string) => localStorage.setItem('corex-theme', t), theme)
     const page: Page = await context.newPage()
     for (const shot of shots) {

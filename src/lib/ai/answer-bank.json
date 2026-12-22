@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chicken-gluten",
+    "match": "\\bchicken\\b.*\\b(gluten|celiac|coeliac|wheat)\\b|\\b(gluten|celiac|coeliac|wheat)\\b.*\\bchicken\\b",
+    "text": "Our **Grilled Chicken with Jollof** has no gluten. The **Crispy Chicken Wings** are breaded, so they do contain gluten, and the **Pepper Chicken Pizza** contains gluten too. For a serious allergy, please confirm with your server.",
+    "itemIds": []
+  },
+  {
+    "id": "identity",
+    "match": "\\b(who are you|what are you|are you (a |an )?(bot|robot|ai|human|real|person))\\b",
+    "text": "I'm Bistro AI, Sinkor Bistro's menu assistant. I can tell you what's in each dish, what's spicy, prices and allergens. For anything else, your server is happy to help.",
+    "itemIds": []
+  },
+  {
+    "id": "hours",
+    "match": "\\b(open|opening|close|closing|hours|what time)\\b",
+    "text": "I only know the menu, so I can't tell you our opening hours. Please ask your server, they'll know.",
+    "itemIds": []
+  },
+  {
+    "id": "booking",
+    "match": "\\b(book|booking|reserve|reservation|party of|table for)\\b",
+    "text": "I can't take bookings, I only know the menu. Your server can help you reserve a table.",
+    "itemIds": []
+  },
+  {
+    "id": "delivery",
+    "match": "\\b(deliver|delivery|takeaway|take away|take out|takeout|to go)\\b",
+    "text": "I only know the menu, so please ask your server about takeaway or delivery.",
+    "itemIds": []
+  },
+  {
+    "id": "payment",
+    "match": "\\b(pay|payment|card|cash|mobile money|momo|bill|tip)\\b",
+    "text": "I only know the menu, so please ask your server about paying the bill.",
+    "itemIds": []
+  },
+  {
+    "id": "local-dishes",
+    "match": "\\b(liberian|local|traditional|african)\\b",
+    "text": "For a taste of Liberia, try the **Palm Butter with Rice** or the **Cassava Leaf with Rice**, and finish with **Kanya**, a classic peanut sweet. Wash it down with a **Club Beer**, our Liberian lager.",
+    "itemIds": ["palm-butter-rice", "cassava-leaf-rice", "kanya", "club-beer"]
+  },
+  {
+    "id": "thanks",
+    "match": "^(thanks|thank you|thx|cheers|great|perfect|ok|okay|nice)( so much| a lot| very much)?$",
+    "text": "You're welcome! Enjoy your meal, and just ask if you'd like to know anything else about the menu.",
+    "itemIds": []
+  }
+]

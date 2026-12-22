@@ -108,8 +108,6 @@ src/
     qr/page.tsx              printable QR cards per table
     api/
       ai/menu/route.ts       POST: AI menu answer (Claude or scripted)
-      owner/state/route.ts   GET: dashboard snapshot (polled every 3 s)
-      me/state/route.ts      GET: customer snapshot, texts (polled every 3 s)
       cron/reset/route.ts    GET: nightly reset, Bearer CRON_SECRET
   components/                ui/ (Button, Card, Input, Select, Pill, ThemeToggle, PhoneFrame...)
                              customer/, owner/, waiter/
@@ -177,7 +175,7 @@ The spec puts the clock offset on `restaurant`; it moves to `demo_session` so vi
 No background worker. Texts are rows in `message`:
 
 1. **On join**, `planTexts(customer, demoNow)` inserts the welcome text (sent at once) and scheduled rows for reminder (+10 d), last-chance (+12 d), birthday (rule in decision 2) and, if built, bring-a-friend.
-2. **Firing is lazy**: every dashboard poll, customer poll and clock change calls `fireDueTexts(sessionId, demoNow)`, a single `UPDATE ... SET sent_at = due_at, body = <rendered> WHERE sent_at IS NULL AND cancelled_at IS NULL AND due_at <= demoNow`. Bodies are rendered at fire time from the session's current templates, so an owner's template edit shows up on the next fast-forward.
+2. **Firing is lazy**: every dashboard poll, customer poll and clock change calls `fireDueTexts(session, demoNow)`, which locks the due rows (`sent_at IS NULL AND cancelled_at IS NULL AND due_at <= demoNow`, `FOR UPDATE SKIP LOCKED`) and sets `sent_at` and the rendered body. Bodies are rendered at fire time from the session's current templates, so an owner's template edit shows up on the next fast-forward.
 3. **On redeem**, the welcome offer's pending reminder and last-chance texts get `cancelled_at`. The birthday text, when it fires, also issues a birthday offer code.
 4. `sent_at = due_at` keeps the thread's date labels faithful ("Dec 31 · day 10").
 
@@ -214,7 +212,7 @@ Rate limit: 20 questions per session per rolling hour, stored on `demo_session` 
 
 ### Live updates
 
-The owner dashboard and Mary's texts screen poll their `state` route every 3 seconds. Polling pauses when the tab is hidden and after 10 minutes without input, with a "Live updates paused, resume" chip. This keeps Neon's free compute hours from being used up by a tab left open overnight.
+The owner dashboard and Mary's texts screen re-fetch their server-rendered data every 3 seconds (`router.refresh()` from a small `AutoRefresh` component; no separate JSON routes). Polling pauses when the tab is hidden and after 10 minutes without input, with a "Live updates paused, resume" chip. This keeps Neon's free compute hours from being used up by a tab left open overnight.
 
 ### Theme
 
@@ -259,13 +257,13 @@ Each phase ends with: tests green, `code-review` on the diff, screenshots in `sc
 
 ### Phase 1: Customer flow
 
-- [ ] `/t/[table]`: welcome gift card + join form (zod-validated server action; Mary prefilled via the Customer button)
-- [ ] Join creates customer, welcome offer (unique code, 14 days) and planned texts; returning phone number gets the existing card back
-- [ ] `/me`: reward card with code, days-left countdown and dashed progress bar, expiry date, actions
-- [ ] `/me/menu`: category chips, chat, typing indicator, item cards, Claude + scripted engines, answer bank, rate limit
-- [ ] `/me/rate`: stars; 4 to 5 → Google review card → `/review` placeholder; 1 to 3 → private feedback form → thank-you state; code reminder footer
-- [ ] `/me/texts`: SMS thread with demo clock banner, polling, "Mary returns: redeem her code" and "Back to start"
-- [ ] Unit tests: code generation, expiry and days-left, text planning, scripted engine safety
+- [x] `/t/[table]`: welcome gift card + join form (zod-validated server action; Mary prefilled via the Customer button)
+- [x] Join creates customer, welcome offer (unique code, 14 days) and planned texts; returning phone number gets the existing card back
+- [x] `/me`: reward card with code, days-left countdown and dashed progress bar, expiry date, actions
+- [x] `/me/menu`: category chips, chat, typing indicator, item cards, Claude + scripted engines, answer bank, rate limit
+- [x] `/me/rate`: stars; 4 to 5 → Google review card → `/review` placeholder; 1 to 3 → private feedback form → thank-you state; code reminder footer
+- [x] `/me/texts`: SMS thread with demo clock banner, polling, a Fast-forward 14 days shortcut, "Mary returns: redeem the code" and "Back to start"
+- [x] Unit tests: code generation, expiry and days-left, text planning, scripted engine safety
 
 **Done when:** on a 390 px phone, Mary goes scan → join → reward card → AI menu (3 questions answered correctly) → rating (both paths) without errors, and screens 02 to 06 match the mock-ups in both themes.
 

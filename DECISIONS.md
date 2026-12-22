@@ -27,3 +27,31 @@ Minor build decisions, one line each. Bigger decisions agreed with Esther are in
 - The `?next=` redirect only accepts same-site paths the chosen role may open.
 - The mock-up brief is kept in a git-ignored `.brief/` folder because the GitHub repo is public and the spec names a person.
 - Migrations run in the Vercel build (`vercel-build` script), followed by a seed only when the database is empty.
+
+## Phase 1: Customer flow
+
+- Offers run to the end of their last calendar day (14 days from Dec 21 = usable through Jan 4, as in the mock-up), so a 14-day fast-forward still leaves the code valid for the waiter; days left count calendar days and show "Last day to use it" on day 14.
+- "Live" screens re-fetch their server data every 3 s with `router.refresh()` (an `AutoRefresh` component) instead of separate JSON state routes: one rendering path, same polling cost. It pauses when the tab is hidden or after 10 minutes idle, with a "Live updates paused · Resume" chip.
+- Texts fire lazily inside page renders and clock changes; rows are locked with `FOR UPDATE SKIP LOCKED` so two polls never send a text twice.
+- Text bodies are rendered when they fire, from the session's current templates, and carry their due date as the sent date.
+- A birthday text issues a "Free dessert" offer valid to the end of that month.
+- The browser remembers which guest it shows in a `cl_guest` cookie; it must belong to the visitor's demo session.
+- Joining again with the same phone number (digits compared) in the same demo session returns the existing guest and code.
+- Join form validation: first name 1 to 40 letters; phone free-form with at least 4 digits; birthday month required. Errors show under each field and typed values are kept.
+- Already-joined visitors who open a table link go straight to their reward card.
+- The reward screen has a third, quiet link "Texts from Sinkor Bistro (n)" so the thread is reachable outside the story order.
+- The rating is saved the moment a star is tapped (the owner sees it live); a new tap updates the same rating; "Post a Google review" marks it sent to Google, private feedback stores the note.
+- The texts screen shows the welcome text too (the mock-up starts at day 10), and an inline "Fast-forward 14 days" card while texts are still scheduled, so a solo visitor can see texts arrive without the owner dashboard.
+- "Mary returns" signs the browser in as Waiter and opens the redeem screen with the code filled in.
+- Button copy uses "redeem the code" instead of "redeem her code", since guests can type any name.
+- The AI chat starts with a greeting and four suggested questions; the course chips ask "What starters do you have?" etc. and are 44 px tall (the mock-up's are 34 px) to meet the touch-target rule.
+- AI answers appear after a typing indicator and are revealed word by word (instantly with reduced motion), whichever engine wrote them; a hidden live region announces each full answer.
+- Only `**bold**` formatting is rendered from AI answers (as React text, never HTML); Claude output that bolds anything other than a real dish name is unbolded.
+- Claude call: model from `ANTHROPIC_MODEL` (default `claude-haiku-5-5`), structured output `{text, itemIds}` via `messages.parse` + zod, effort `low`, no retries, 8 s timeout; unknown item ids are dropped. Any failure falls back to the scripted engine and logs only the error kind.
+- The menu system prompt block is marked for prompt caching; guest details go in a second, uncached block.
+- Scripted engine order: answer bank (8 entries for the likely pitch questions and off-menu topics), greeting, allergy questions (always ending with the server reminder), free appetizer, named dishes, filters, house picks, then a polite "I can only help with the menu".
+- In allergy questions, the allergen word ("fish allergy") is not treated as a dish name.
+- Drinks only appear in filtered lists when drinks are asked for (otherwise "vegan" would list every drink).
+- "House picks" for recommendations are a fixed list (plantain, jollof, palm butter, kanya); the engine never claims a dish is "popular".
+- AI rate limit: 20 questions per demo session per hour in real time, counted atomically in Postgres; 300-character questions; last 6 turns sent as history.
+- Starter cards show a FREE badge while the guest's welcome code is unused (screen readers hear the usual price too).

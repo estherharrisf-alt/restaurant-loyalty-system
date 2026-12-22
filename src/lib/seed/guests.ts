@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { customer, message, offer, rating } from '@/lib/db/schema'
-import { addDays, DAY_MS, endOfMonth } from '@/lib/demo/clock'
+import { DAY_MS, endOfMonth, offerExpiry } from '@/lib/demo/clock'
 import { makeBirthdayCode, makeOfferCode, makeReferralCode } from '@/lib/loyalty/codes'
 import { CANCEL_ON_REDEEM, planTexts } from '@/lib/loyalty/scheduler'
 import { DEFAULT_OFFER, DEFAULT_TEMPLATES } from '@/lib/loyalty/templates'
@@ -186,7 +186,7 @@ export function buildSampleGuests(opts: {
     })
 
     const welcomeCode = uniqueCode(() => makeOfferCode(spec.name, rng))
-    const welcomeExpiresAt = addDays(joinedAt, DEFAULT_OFFER.validityDays)
+    const welcomeExpiresAt = offerExpiry(joinedAt, DEFAULT_OFFER.validityDays)
     const redeemedAt =
       spec.redeemedAfterDays === null
         ? null

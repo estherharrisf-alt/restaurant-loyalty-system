@@ -7,27 +7,33 @@ import {
   formatOffset,
   formatShortDate,
   isExpired,
+  offerExpiry,
 } from '@/lib/demo/clock'
 
 const joined = new Date('2026-12-21T14:00:00Z')
-const expires = addDays(joined, 14)
+const expires = offerExpiry(joined, 14)
 
 describe('expiry and countdown', () => {
-  it('starts at 14 days and expires on Jan 4', () => {
-    expect(daysLeft(expires, joined)).toBe(14)
+  it('runs to the end of the 14th day: Jan 4, 14 days left', () => {
+    expect(expires.toISOString()).toBe('2027-01-04T23:59:59.999Z')
     expect(formatShortDate(expires)).toBe('Jan 4')
+    expect(daysLeft(expires, joined)).toBe(14)
   })
 
-  it('counts down as the demo clock moves', () => {
+  it('counts calendar days down as the demo clock moves', () => {
     expect(daysLeft(expires, addDays(joined, 10))).toBe(4)
-    expect(daysLeft(expires, addDays(joined, 13.5))).toBe(1)
+    expect(daysLeft(expires, addDays(joined, 12))).toBe(2)
     expect(daysLeft(expires, addDays(joined, 14))).toBe(0)
-    expect(isExpired(expires, addDays(joined, 13.99))).toBe(false)
-    expect(isExpired(expires, addDays(joined, 14))).toBe(true)
+  })
+
+  it('is still valid after a 14-day fast-forward, expired the next day', () => {
+    expect(isExpired(expires, addDays(joined, 14))).toBe(false)
+    expect(isExpired(expires, addDays(joined, 15))).toBe(true)
+    expect(daysLeft(expires, addDays(joined, 15))).toBe(0)
   })
 
   it('applies the per-session clock offset', () => {
-    expect(demoNow(joined, 14 * 24 * 60).toISOString()).toBe(expires.toISOString())
+    expect(demoNow(joined, 24 * 60).toISOString()).toBe(addDays(joined, 1).toISOString())
     expect(formatOffset(23 * 24 * 60)).toBe('+23 days')
     expect(formatOffset(24 * 60)).toBe('+1 day')
     expect(formatOffset(0)).toBe('')

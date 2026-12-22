@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { addDays } from '@/lib/demo/clock'
+import { addDays, offerExpiry } from '@/lib/demo/clock'
 import { isDue, planTexts, textState } from '@/lib/loyalty/scheduler'
 import { DEFAULT_TEMPLATES, renderTemplate } from '@/lib/loyalty/templates'
 import { renderText } from '@/lib/loyalty/texts'
 
 const joinedAt = new Date('2026-12-21T14:00:00Z')
-const welcomeExpiresAt = addDays(joinedAt, 14)
+const welcomeExpiresAt = offerExpiry(joinedAt, 14)
 
 describe('planTexts', () => {
   it("plans Mary's texts in story order for a January birthday", () => {
@@ -27,7 +27,11 @@ describe('planTexts', () => {
   })
 
   it('skips follow-ups that would land after a short offer expires', () => {
-    const plan = planTexts({ joinedAt, birthdayMonth: 6, welcomeExpiresAt: addDays(joinedAt, 7) })
+    const plan = planTexts({
+      joinedAt,
+      birthdayMonth: 6,
+      welcomeExpiresAt: offerExpiry(joinedAt, 7),
+    })
     expect(plan.map((p) => p.template)).toEqual(['welcome', 'birthday'])
   })
 
