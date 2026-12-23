@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## This project
+
+Corex Loyalty pitch demo (Next.js 16, Drizzle/Postgres, Tailwind 4). **Read `HANDOFF.md` first**: product, status, architecture, data model, mechanics, design system, remaining work. Then `PLAN.md` (phases and acceptance criteria) and `DECISIONS.md` (decisions log). The mock-ups and spec ship in `docs/brief/` in the handoff zip (not in git: public repo).
+
+Checks before every commit: `pnpm format && pnpm lint && pnpm typecheck && pnpm test` (and `pnpm test:e2e` for user-facing changes).

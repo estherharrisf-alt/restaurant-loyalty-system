@@ -6,6 +6,7 @@ The story: Mary scans the QR code on table 4, joins the guest list and gets a fr
 
 Nothing a visitor does reaches a real person: texts appear on screen only, and the data resets every night.
 
+- **Handoff guide (start here):** [`HANDOFF.md`](HANDOFF.md)
 - **Plan and architecture:** [`PLAN.md`](PLAN.md)
 - **Decisions log:** [`DECISIONS.md`](DECISIONS.md)
 
